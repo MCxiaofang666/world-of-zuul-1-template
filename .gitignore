@@ -5,3 +5,9 @@
 # 忽略以下文件
 *.iml
 .DS_Store
+
+# 忽略 Eclipse 工程配置与编译输出
+bin/
+.project
+.classpath
+.settings/
