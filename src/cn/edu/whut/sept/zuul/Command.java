@@ -1,19 +1,19 @@
 package cn.edu.whut.sept.zuul;
 
 /**
- * 该类表示玩家输入的一条游戏指令。
- * 一条指令由命令字（第一个单词）和可选的第二参数（第二个单词）组成，
- * 例如 "go east" 中命令字为 "go"，第二参数为 "east"。
- * 当输入的单词不在合法命令列表中时，命令字为 null，可通过 isUnknown() 判断。
+ * 抽象命令类，表示玩家输入的一条游戏指令。
+ * 一条指令由命令字（第一个单词）和可选的参数（第二个单词）组成，
+ * 例如 "go east" 中命令字为 "go"，参数为 "east"。
+ * 每种具体命令通过继承本类并实现 execute() 方法来完成各自的处理逻辑。
  *
  * @author  MCxiaofang666
  * @version 1.0
  */
-public class Command
+public abstract class Command
 {
-	/** 命令字，如 go、help、quit；若输入无法识别则为 null. */
+    /** 命令字，如 go、help、quit；若输入无法识别则为 null. */
     private String commandWord;
-    
+
     /** 命令的第二个单词，作为命令参数，如 go 的方向；没有参数时为 null. */
     private String secondWord;
 
@@ -63,4 +63,11 @@ public class Command
     {
         return (secondWord != null);
     }
+
+    /**
+     * 执行该命令所对应的游戏逻辑.
+     * @param game 当前游戏实例，命令通过它访问房间、解析器等游戏状态.
+     * @return 若该命令要求结束游戏则返回 true，否则返回 false.
+     */
+    public abstract boolean execute(Game game);
 }
