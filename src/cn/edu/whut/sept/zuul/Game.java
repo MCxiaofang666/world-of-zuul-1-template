@@ -29,6 +29,7 @@ public class Game
 
     /**
      * 创建所有房间对象并连接其出口用以构建迷宫.
+     * 同时在部分房间中放置初始物品，供玩家查看和拾取.
      */
     private void createRooms()
     {
@@ -54,6 +55,14 @@ public class Game
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        // 在各房间中放置初始物品
+        outside.addItem(new Item("umbrella", "a black umbrella", 1.5));
+        theater.addItem(new Item("note", "a note about the lecture", 0.1));
+        pub.addItem(new Item("mug", "a glass beer mug", 0.8));
+        lab.addItem(new Item("laptop", "a student laptop", 2.0));
+        lab.addItem(new Item("cable", "a network cable", 0.5));
+        office.addItem(new Item("book", "a programming book", 1.2));
 
         currentRoom = outside;  // start game outside
     }

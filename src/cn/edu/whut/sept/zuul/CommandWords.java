@@ -25,6 +25,7 @@ public class CommandWords
         factory.put("go", GoCommand::new);
         factory.put("quit", QuitCommand::new);
         factory.put("help", HelpCommand::new);
+        factory.put("look", LookCommand::new);
     }
 
     /**
