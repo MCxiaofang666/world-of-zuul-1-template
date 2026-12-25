@@ -16,7 +16,7 @@ package cn.edu.whut.sept.zuul;
 public class Game
 {
     private Parser parser;
-    private Room currentRoom;
+    private Player player;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -29,7 +29,7 @@ public class Game
 
     /**
      * 创建所有房间对象并连接其出口用以构建迷宫.
-     * 同时在部分房间中放置初始物品，供玩家查看和拾取.
+     * 同时在部分房间中放置初始物品，并创建玩家对象.
      */
     private void createRooms()
     {
@@ -64,7 +64,8 @@ public class Game
         lab.addItem(new Item("cable", "a network cable", 0.5));
         office.addItem(new Item("book", "a programming book", 1.2));
 
-        currentRoom = outside;  // start game outside
+        // 创建玩家，起点设在 outside
+        player = new Player("Player", outside);
     }
 
     /**
@@ -95,7 +96,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -111,12 +112,21 @@ public class Game
     }
 
     /**
+     * 获取玩家对象.
+     * @return 当前玩家对象.
+     */
+    public Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
      * 获取玩家当前所在的房间.
      * @return 当前房间对象.
      */
     public Room getCurrentRoom()
     {
-        return currentRoom;
+        return player.getCurrentRoom();
     }
 
     /**
@@ -125,7 +135,7 @@ public class Game
      */
     public void setCurrentRoom(Room room)
     {
-        currentRoom = room;
+        player.setCurrentRoom(room);
     }
 
     /**
