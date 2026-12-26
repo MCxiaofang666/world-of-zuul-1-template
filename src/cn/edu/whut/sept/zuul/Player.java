@@ -1,12 +1,15 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 /**
  * 该类表示游戏中的玩家.
- * 玩家对象保存姓名、当前所在房间、随身携带的物品列表以及负重上限；
- * 玩家可以携带任意数量的物品，但背包中物品的总重量不能超过负重上限.
+ * 玩家对象保存姓名、当前所在房间、随身携带的物品列表、负重上限以及移动历史路径；
+ * 玩家可以携带任意数量的物品，但背包中物品的总重量不能超过负重上限；
+ * 移动历史路径用于 back 命令逐层回退到走过的房间.
  *
  * @author  MCxiaofang666
  * @version 1.0
@@ -28,6 +31,9 @@ public class Player
     /** 玩家可携带物品的总重量上限（kg）. */
     private double maxWeight;
 
+    /** 玩家移动的历史路径栈，栈顶是玩家上一步所在的房间. */
+    private Deque<Room> history;
+
     /**
      * 创建一名玩家.
      * @param name 玩家姓名.
@@ -39,6 +45,7 @@ public class Player
         this.currentRoom = currentRoom;
         this.inventory = new ArrayList<>();
         this.maxWeight = DEFAULT_MAX_WEIGHT;
+        this.history = new ArrayDeque<>();
     }
 
     /**
@@ -166,5 +173,32 @@ public class Player
     public void increaseMaxWeight(double amount)
     {
         maxWeight += amount;
+    }
+
+    /**
+     * 把玩家刚刚离开的房间压入历史路径栈.
+     * @param room 玩家移动前所在的房间.
+     */
+    public void pushHistory(Room room)
+    {
+        history.push(room);
+    }
+
+    /**
+     * 弹出历史路径栈顶的房间.
+     * @return 玩家上一步所在的房间；若历史为空则返回 null.
+     */
+    public Room popHistory()
+    {
+        return history.poll();
+    }
+
+    /**
+     * 判断历史路径栈中是否还有可回退的记录.
+     * @return 存在历史记录时返回 true，否则返回 false.
+     */
+    public boolean hasHistory()
+    {
+        return !history.isEmpty();
     }
 }

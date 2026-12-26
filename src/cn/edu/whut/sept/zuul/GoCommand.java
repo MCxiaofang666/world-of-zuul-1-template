@@ -2,7 +2,8 @@ package cn.edu.whut.sept.zuul;
 
 /**
  * go 命令：向当前房间的指定方向出口移动.
- * 若该方向没有出口则打印错误提示；移动成功后打印新房间的描述.
+ * 若该方向没有出口则打印错误提示；移动成功前把原房间压入历史路径栈，
+ * 移动成功后打印新房间的描述.
  *
  * @author  MCxiaofang666
  * @version 1.0
@@ -40,6 +41,8 @@ public class GoCommand extends Command
         if (nextRoom == null) {
             System.out.println("There is no door!");
         } else {
+            // 记录移动前所在的房间，供 back 命令回退使用
+            game.getPlayer().pushHistory(game.getCurrentRoom());
             game.setCurrentRoom(nextRoom);
             System.out.println(game.getCurrentRoom().getLongDescription());
         }
