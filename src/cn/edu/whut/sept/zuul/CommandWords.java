@@ -29,6 +29,7 @@ public class CommandWords
         factory.put("take", TakeCommand::new);
         factory.put("drop", DropCommand::new);
         factory.put("items", ItemsCommand::new);
+        factory.put("eat", EatCommand::new);
     }
 
     /**

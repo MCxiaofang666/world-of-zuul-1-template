@@ -13,6 +13,8 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.Random;
+
 public class Game
 {
     private Parser parser;
@@ -29,7 +31,7 @@ public class Game
 
     /**
      * 创建所有房间对象并连接其出口用以构建迷宫.
-     * 同时在部分房间中放置初始物品，并创建玩家对象.
+     * 同时在部分房间中放置初始物品，随机在一个房间中放入 magic cookie，并创建玩家对象.
      */
     private void createRooms()
     {
@@ -64,6 +66,12 @@ public class Game
         lab.addItem(new Item("cable", "a network cable", 0.5));
         office.addItem(new Item("book", "a programming book", 1.2));
         office.addItem(new Item("server", "an old server", 8.0));
+
+        // 随机选择一个房间放置 magic cookie，吃掉后可以提升负重上限
+        Room[] rooms = {outside, theater, pub, lab, office};
+        Random random = new Random();
+        Room cookieRoom = rooms[random.nextInt(rooms.length)];
+        cookieRoom.addItem(new Item("cookie", "a magic cookie", 0.1));
 
         // 创建玩家，起点设在 outside
         player = new Player("Player", outside);
