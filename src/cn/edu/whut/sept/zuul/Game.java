@@ -13,10 +13,12 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.Random;
+
 public class Game
 {
     private Parser parser;
-    private Room currentRoom;
+    private Player player;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -29,6 +31,7 @@ public class Game
 
     /**
      * 创建所有房间对象并连接其出口用以构建迷宫.
+     * 同时在部分房间中放置初始物品，随机在一个房间中放入 magic cookie，并创建玩家对象.
      */
     private void createRooms()
     {
@@ -55,7 +58,23 @@ public class Game
 
         office.setExit("west", lab);
 
-        currentRoom = outside;  // start game outside
+        // 在各房间中放置初始物品
+        outside.addItem(new Item("umbrella", "a black umbrella", 1.5));
+        theater.addItem(new Item("note", "a note about the lecture", 0.1));
+        pub.addItem(new Item("mug", "a glass beer mug", 0.8));
+        lab.addItem(new Item("laptop", "a student laptop", 2.0));
+        lab.addItem(new Item("cable", "a network cable", 0.5));
+        office.addItem(new Item("book", "a programming book", 1.2));
+        office.addItem(new Item("server", "an old server", 8.0));
+
+        // 随机选择一个房间放置 magic cookie，吃掉后可以提升负重上限
+        Room[] rooms = {outside, theater, pub, lab, office};
+        Random random = new Random();
+        Room cookieRoom = rooms[random.nextInt(rooms.length)];
+        cookieRoom.addItem(new Item("cookie", "a magic cookie", 0.1));
+
+        // 创建玩家，起点设在 outside
+        player = new Player("Player", outside);
     }
 
     /**
@@ -86,90 +105,54 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
      * 执行用户输入的游戏指令.
+     * 命令的具体逻辑由命令对象自身的 execute() 方法完成，
+     * 本方法只负责调用并返回是否需要结束游戏.
      * @param command 待处理的游戏指令，由解析器从用户输入内容生成.
      * @return 如果执行的是游戏结束指令，则返回true，否则返回false.
      */
     private boolean processCommand(Command command)
     {
-        boolean wantToQuit = false;
-
-        if(command.isUnknown()) {
-            System.out.println("I don't know what you mean...");
-            return false;
-        }
-
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // else command not recognised.
-        return wantToQuit;
-    }
-
-    // implementations of user commands:
-
-    /**
-     * 执行help指令，在终端打印游戏帮助信息.
-     * 此处会输出游戏中用户可以输入的命令列表
-     */
-    private void printHelp()
-    {
-        System.out.println("You are lost. You are alone. You wander");
-        System.out.println("around at the university.");
-        System.out.println();
-        System.out.println("Your command words are:");
-        parser.showCommands();
+        return command.execute(this);
     }
 
     /**
-     * 执行go指令，向房间的指定方向出口移动，如果该出口连接了另一个房间，则会进入该房间，
-     * 否则打印输出错误提示信息.
+     * 获取玩家对象.
+     * @return 当前玩家对象.
      */
-    private void goRoom(Command command)
+    public Player getPlayer()
     {
-        if(!command.hasSecondWord()) {
-            // if there is no second word, we don't know where to go...
-            System.out.println("Go where?");
-            return;
-        }
-
-        String direction = command.getSecondWord();
-
-        // Try to leave current room.
-        Room nextRoom = currentRoom.getExit(direction);
-
-        if (nextRoom == null) {
-            System.out.println("There is no door!");
-        }
-        else {
-            currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
-        }
+        return player;
     }
 
     /**
-     * 执行Quit指令，用户退出游戏。如果用户在命令中输入了其他参数，则进一步询问用户是否真的退出.
-     * @return 如果游戏需要退出则返回true，否则返回false.
+     * 获取玩家当前所在的房间.
+     * @return 当前房间对象.
      */
-    private boolean quit(Command command)
+    public Room getCurrentRoom()
     {
-        if(command.hasSecondWord()) {
-            System.out.println("Quit what?");
-            return false;
-        }
-        else {
-            return true;  // signal that we want to quit
-        }
+        return player.getCurrentRoom();
+    }
+
+    /**
+     * 设置玩家当前所在的房间.
+     * @param room 要进入的房间.
+     */
+    public void setCurrentRoom(Room room)
+    {
+        player.setCurrentRoom(room);
+    }
+
+    /**
+     * 获取游戏的解析器，供帮助命令展示命令列表使用.
+     * @return 解析器对象.
+     */
+    public Parser getParser()
+    {
+        return parser;
     }
 }
